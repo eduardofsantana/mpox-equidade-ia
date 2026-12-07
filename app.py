@@ -98,6 +98,12 @@ with aba_classificar:
 
     with col_esq:
         fonte = st.radio("Escolha a entrada da imagem:", ["Enviar arquivo (Upload)", "Usar câmera"], horizontal=True)
+        st.info(
+            "Orientações de captura: fotografe apenas a região aproximada da lesão "
+            "em foco e com boa iluminação. Evite enquadramentos distantes ou áreas "
+            "extensas com pelos corporais, pois o realce CLAHE pode acentuar folículos "
+            "como falsos positivos."
+        )
         arquivo = (
             st.file_uploader("Selecione uma foto aproximada (close-up) da lesão:", type=["jpg", "jpeg", "png"])
             if fonte == "Enviar arquivo (Upload)"
@@ -140,6 +146,13 @@ with aba_classificar:
         with col_dir:
             st.subheader(f"Resultado Predito: {NOMES_EXIBICAO[classe_pred]}")
             st.metric("Confiança do Modelo", f"{confianca * 100:.2f}%")
+            if classe_pred == "monkeypox" and confianca >= 0.90:
+                st.warning(
+                    "Atenção: o modelo foi treinado com recortes aproximados e sem pelos "
+                    "(MCSI v2). Se a foto enviada mostrar pele saudável com pelos ou "
+                    "enquadramento distante, desconsidere o alerta e repita a captura "
+                    "aproximada da região de interesse."
+                )
 
             df_probs = pd.DataFrame({
                 "Classe": [NOMES_EXIBICAO[c] for c in CLASSES],
